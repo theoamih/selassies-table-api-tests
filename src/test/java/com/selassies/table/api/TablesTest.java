@@ -1,8 +1,12 @@
 package com.selassies.table.api;
 
 import org.junit.jupiter.api.Test;
+
+import io.restassured.http.ContentType;
+
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.notNullValue;
 import static io.restassured.RestAssured.given;
 
 // Tests for the /api/tables endpoints.
@@ -39,4 +43,27 @@ class TablesTest extends  ApiTest {
             .body("label",equalTo("T1"))
             .body("area",equalTo("Window"));
     }
-}
+    
+    // T3: asking for a table that does not exist.
+    
+    @Test
+    void unknownTableIsNotFound(){
+        
+        given()
+            .when()
+            .get("/api/tables/999999")
+        .then()
+            .statusCode(404)
+            .contentType(ContentType.JSON)
+            
+            // The time changes on every run, so only check that there is one.
+            .body("timestamp",notNullValue())
+            .body("status",equalTo(404))
+            .body("error",equalTo("Not Found"))
+            .body("message",equalTo("Table 999999 not found"))
+            
+            // No single field was wrong, so this must be empty.
+            .body("fields.size()", equalTo(0));
+    }
+    
+    }
