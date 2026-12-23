@@ -1,7 +1,12 @@
 package com.selassies.table.api;
 
 import com.selassies.table.api.support.Bodies;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import io.restassured.http.ContentType;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -18,10 +23,14 @@ import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.notNullValue;
 
 // Tests for GET /api/reservations/{id}/history. H1 and H2 are the scenario numbers in TESTPLAN.md.
+@Feature("Booking history")
 class HistoryTest extends ApiTest {
 
     // H1
     @Test
+    @DisplayName("Every change to a booking is kept, in order")
+    @Story("Following a booking")
+    @Severity(SeverityLevel.NORMAL)
     void showsEveryChangeInOrder() {
         int tableId = addTable();
         int id = book(Bodies.reservation(tableId));
@@ -60,6 +69,9 @@ class HistoryTest extends ApiTest {
 
     // H2: unknown booking
     @Test
+    @DisplayName("A booking that never existed has no history")
+    @Story("Following a booking")
+    @Severity(SeverityLevel.NORMAL)
     void unknownReservationHasNoHistory() {
         given()
         .when()
@@ -70,6 +82,9 @@ class HistoryTest extends ApiTest {
 
     // H2: the id is not a number
     @Test
+    @DisplayName("Asking for history with an id that is not a number is refused")
+    @Story("Following a booking")
+    @Severity(SeverityLevel.NORMAL)
     void reservationIdMustBeANumber() {
         given()
         .when()

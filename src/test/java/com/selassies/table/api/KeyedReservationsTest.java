@@ -2,9 +2,15 @@ package com.selassies.table.api;
 
 import com.selassies.table.api.support.Bodies;
 import com.selassies.table.api.support.InvalidCase;
+import io.qameta.allure.Description;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -28,6 +34,7 @@ import static org.hamcrest.Matchers.equalTo;
 
 // Tests for booking with an Idempotency-Key: POST /api/tables/{tableId}/reservations.
 // K1 to K8 are the scenario numbers in TESTPLAN.md.
+@Feature("Booking safely")
 class KeyedReservationsTest extends ApiTest {
 
     static List<InvalidCase> invalidReservations() {
@@ -51,6 +58,9 @@ class KeyedReservationsTest extends ApiTest {
 
     // K1
     @Test
+    @DisplayName("A booking with a new key is saved and can be found")
+    @Story("Making a booking")
+    @Severity(SeverityLevel.CRITICAL)
     void booksWithANewKey() {
         int tableId = addTable();
         Map<String, Object> booking = Bodies.keyedReservation();
@@ -88,6 +98,14 @@ class KeyedReservationsTest extends ApiTest {
 
     // K2: THE RETRY GUARANTEE. The same request sent twice must never make a second booking.
     @Test
+    @DisplayName("Retrying a booking does not create a second one")
+    @Story("Retrying a request")
+    @Severity(SeverityLevel.BLOCKER)
+    @Description("""
+        Sometimes a booking works, but the answer never reaches the diner's app, so the app sends it again.
+        If the API made a second booking, one party would have two.
+        This test sends the same booking twice and checks that only one exists.
+        """)
     void retryWithSameKeyCreatesNoDuplicate() {
         // Given a diner whose booking worked, but whose app never received the answer
         int tableId = addTable();
@@ -125,6 +143,9 @@ class KeyedReservationsTest extends ApiTest {
 
     // K3
     @Test
+    @DisplayName("A key that was already used cannot make a different booking")
+    @Story("Retrying a request")
+    @Severity(SeverityLevel.CRITICAL)
     void sameKeyCannotBeUsedForADifferentBooking() {
         int tableId = addTable();
         String key = newKey();
@@ -157,6 +178,15 @@ class KeyedReservationsTest extends ApiTest {
 
     // K4: THE TAKEN-TABLE GUARANTEE. Two parties must never get the same table at the same time.
     @Test
+    @DisplayName("A table that is already taken is refused")
+    @Story("Tables already taken")
+    @Severity(SeverityLevel.BLOCKER)
+    @Description("""
+        The last untested release let two parties book the same table for the same time.
+        The host had to turn one of them away at the door.
+        This test books a table for Yaa, then asks for the same table and time for Kofi.
+        Kofi must be refused, and Yaa must still have her table.
+        """)
     void takenTableIsRefused() {
         // Given Yaa has the table
         int tableId = addTable();
@@ -184,6 +214,9 @@ class KeyedReservationsTest extends ApiTest {
 
     // K5: no key at all
     @Test
+    @DisplayName("A booking without a key is refused")
+    @Story("Making a booking")
+    @Severity(SeverityLevel.NORMAL)
     void keyIsRequired() {
         int tableId = addTable();
 
@@ -203,6 +236,9 @@ class KeyedReservationsTest extends ApiTest {
 
     // K5: an empty key
     @Test
+    @DisplayName("A booking with an empty key is refused")
+    @Story("Making a booking")
+    @Severity(SeverityLevel.NORMAL)
     void keyCannotBeBlank() {
         int tableId = addTable();
 
@@ -218,6 +254,9 @@ class KeyedReservationsTest extends ApiTest {
     // K6: runs once for each case in invalid-keyed-reservations.json.
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidReservations")
+    @DisplayName("Booking with a key is refused:")
+    @Story("Making a booking")
+    @Severity(SeverityLevel.NORMAL)
     void refusesAnInvalidReservation(InvalidCase invalidCase) {
         int tableId = addTable();
 
@@ -227,6 +266,9 @@ class KeyedReservationsTest extends ApiTest {
 
     // K7
     @Test
+    @DisplayName("A table that does not exist cannot be booked with a key")
+    @Story("Making a booking")
+    @Severity(SeverityLevel.NORMAL)
     void cannotBookAnUnknownTable() {
         bookWithKey(newKey(), 999999, Bodies.keyedReservation())
             .spec(notFound("Table 999999 not found"));
@@ -234,6 +276,9 @@ class KeyedReservationsTest extends ApiTest {
 
     // K8
     @Test
+    @DisplayName("Retrying a cancelled booking does not book the table again")
+    @Story("Retrying a request")
+    @Severity(SeverityLevel.CRITICAL)
     void retryAfterCancellingBooksNothingNew() {
         int tableId = addTable();
         String key = newKey();

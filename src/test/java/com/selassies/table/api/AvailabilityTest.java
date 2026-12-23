@@ -2,7 +2,12 @@ package com.selassies.table.api;
 
 import com.selassies.table.api.support.Bodies;
 import com.selassies.table.api.support.InvalidCase;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import io.restassured.http.ContentType;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -19,6 +24,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 
 // Tests for GET /api/availability. A1 and A2 are the scenario numbers in TESTPLAN.md.
+@Feature("Finding a free table")
 class AvailabilityTest extends ApiTest {
 
     static List<InvalidCase> invalidSearches() {
@@ -35,6 +41,9 @@ class AvailabilityTest extends ApiTest {
 
     // A1
     @Test
+    @DisplayName("A table is offered while it is free, and not once it is booked")
+    @Story("Searching by date and time")
+    @Severity(SeverityLevel.NORMAL)
     void aBookedTableIsNoLongerAvailable() {
         int tableId = addTable();
 
@@ -65,6 +74,9 @@ class AvailabilityTest extends ApiTest {
     // A2: runs once for each case in invalid-availability.json.
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidSearches")
+    @DisplayName("Searching for a table is refused:")
+    @Story("Searching by date and time")
+    @Severity(SeverityLevel.NORMAL)
     void refusesAnInvalidSearch(InvalidCase invalidCase) {
         given()
             .queryParams(invalidCase.applyTo(search()))

@@ -2,7 +2,12 @@ package com.selassies.table.api;
 
 import com.selassies.table.api.support.Bodies;
 import com.selassies.table.api.support.InvalidCase;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import io.restassured.http.ContentType;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -22,6 +27,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 
 // Tests for the /api/tables endpoints. T1 to T13 are the scenario numbers in TESTPLAN.md.
+@Feature("Managing tables")
 class TablesTest extends ApiTest {
 
     // The invalid tables that adding (T6) and changing (T8) must both refuse.
@@ -31,6 +37,9 @@ class TablesTest extends ApiTest {
 
     // T1
     @Test
+    @DisplayName("The restaurant's tables are listed")
+    @Story("Viewing tables")
+    @Severity(SeverityLevel.NORMAL)
     void listsTheTables() {
         given()
             // Nothing to prepare: this request has no body and no special headers.
@@ -51,6 +60,9 @@ class TablesTest extends ApiTest {
 
     // T2
     @Test
+    @DisplayName("One table is shown with its details")
+    @Story("Viewing tables")
+    @Severity(SeverityLevel.NORMAL)
     void getOneTable() {
         given()
         .when()
@@ -66,6 +78,9 @@ class TablesTest extends ApiTest {
 
     // T3
     @Test
+    @DisplayName("A table that does not exist is not found")
+    @Story("Viewing tables")
+    @Severity(SeverityLevel.NORMAL)
     void unknownTableIsNotFound() {
         given()
         .when()
@@ -76,6 +91,9 @@ class TablesTest extends ApiTest {
 
     // T4
     @Test
+    @DisplayName("A table id that is not a number is refused")
+    @Story("Viewing tables")
+    @Severity(SeverityLevel.NORMAL)
     void tableIdMustBeANumber() {
         given()
         .when()
@@ -86,6 +104,9 @@ class TablesTest extends ApiTest {
 
     // T5
     @Test
+    @DisplayName("A new table is added and can be found")
+    @Story("Adding a table")
+    @Severity(SeverityLevel.NORMAL)
     void addsATable() {
         Map<String, Object> table = Bodies.table();
 
@@ -124,6 +145,9 @@ class TablesTest extends ApiTest {
     // T6: runs once for each case in invalid-tables.json.
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidTables")
+    @DisplayName("Adding a table is refused:")
+    @Story("Adding a table")
+    @Severity(SeverityLevel.NORMAL)
     void refusesToAddAnInvalidTable(InvalidCase invalidCase) {
         given()
             .contentType(ContentType.JSON)
@@ -136,6 +160,9 @@ class TablesTest extends ApiTest {
 
     // T7
     @Test
+    @DisplayName("A change to a table is saved")
+    @Story("Changing a table")
+    @Severity(SeverityLevel.NORMAL)
     void changesATable() {
         int tableId = addTable();
 
@@ -169,6 +196,9 @@ class TablesTest extends ApiTest {
     // T8: runs once for each case in invalid-tables.json.
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidTables")
+    @DisplayName("Changing a table is refused:")
+    @Story("Changing a table")
+    @Severity(SeverityLevel.NORMAL)
     void refusesAnInvalidChangeToATable(InvalidCase invalidCase) {
         int tableId = addTable();
 
@@ -183,6 +213,9 @@ class TablesTest extends ApiTest {
 
     // T9
     @Test
+    @DisplayName("A table that does not exist cannot be changed")
+    @Story("Changing a table")
+    @Severity(SeverityLevel.NORMAL)
     void cannotChangeAnUnknownTable() {
         given()
             .contentType(ContentType.JSON)
@@ -195,6 +228,9 @@ class TablesTest extends ApiTest {
 
     // T10
     @Test
+    @DisplayName("A table cannot be made too small for a party already booked on it")
+    @Story("Changing a table")
+    @Severity(SeverityLevel.NORMAL)
     void cannotMakeATableTooSmallForItsBooking() {
         int tableId = addTable();
         // A party of 3 is booked on this table.
@@ -222,6 +258,9 @@ class TablesTest extends ApiTest {
 
     // T11
     @Test
+    @DisplayName("A table with no bookings can be removed")
+    @Story("Removing a table")
+    @Severity(SeverityLevel.NORMAL)
     void removesATable() {
         int tableId = addTable();
 
@@ -241,6 +280,9 @@ class TablesTest extends ApiTest {
 
     // T12
     @Test
+    @DisplayName("A table that does not exist cannot be removed")
+    @Story("Removing a table")
+    @Severity(SeverityLevel.NORMAL)
     void cannotRemoveAnUnknownTable() {
         given()
         .when()
@@ -251,6 +293,9 @@ class TablesTest extends ApiTest {
 
     // T13
     @Test
+    @DisplayName("A table with a booking cannot be removed")
+    @Story("Removing a table")
+    @Severity(SeverityLevel.NORMAL)
     void cannotRemoveATableWithABooking() {
         int tableId = addTable();
         book(Bodies.reservation(tableId));

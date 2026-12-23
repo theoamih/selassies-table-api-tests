@@ -2,7 +2,12 @@ package com.selassies.table.api;
 
 import com.selassies.table.api.support.Bodies;
 import com.selassies.table.api.support.InvalidCase;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
+import io.qameta.allure.Story;
 import io.restassured.http.ContentType;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -27,6 +32,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 
 // Tests for the /api/reservations endpoints. R1 to R15 are the scenario numbers in TESTPLAN.md.
+@Feature("Managing reservations")
 class ReservationsTest extends ApiTest {
 
     // The invalid bookings that making (R2) and changing (R11) a booking must both refuse.
@@ -36,6 +42,9 @@ class ReservationsTest extends ApiTest {
 
     // R1
     @Test
+    @DisplayName("A booking is saved and can be found")
+    @Story("Making a booking")
+    @Severity(SeverityLevel.CRITICAL)
     void makesAReservation() {
         int tableId = addTable();
         Map<String, Object> booking = Bodies.reservation(tableId);
@@ -77,6 +86,9 @@ class ReservationsTest extends ApiTest {
     // R2: runs once for each case in invalid-reservations.json.
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidReservations")
+    @DisplayName("Booking is refused:")
+    @Story("Making a booking")
+    @Severity(SeverityLevel.NORMAL)
     void refusesAnInvalidReservation(InvalidCase invalidCase) {
         int tableId = addTable();
 
@@ -91,6 +103,9 @@ class ReservationsTest extends ApiTest {
 
     // R3
     @Test
+    @DisplayName("A table that does not exist cannot be booked")
+    @Story("Making a booking")
+    @Severity(SeverityLevel.NORMAL)
     void cannotBookAnUnknownTable() {
         given()
             .contentType(ContentType.JSON)
@@ -103,6 +118,9 @@ class ReservationsTest extends ApiTest {
 
     // R4
     @Test
+    @DisplayName("A booking that overlaps another one is refused")
+    @Story("Making a booking")
+    @Severity(SeverityLevel.CRITICAL)
     void cannotBookATableThatIsTaken() {
         int tableId = addTable();
         int firstBooking = book(Bodies.reservation(tableId));
@@ -129,6 +147,9 @@ class ReservationsTest extends ApiTest {
 
     // R5
     @Test
+    @DisplayName("A table can be booked from the moment the previous party leaves")
+    @Story("Making a booking")
+    @Severity(SeverityLevel.CRITICAL)
     void canBookATableAsSoonAsThePreviousPartyLeaves() {
         int tableId = addTable();
         // The first party has the table from 19:30 to 21:30.
@@ -149,6 +170,9 @@ class ReservationsTest extends ApiTest {
 
     // R6
     @Test
+    @DisplayName("Only the bookings for the chosen date are listed")
+    @Story("Finding bookings")
+    @Severity(SeverityLevel.NORMAL)
     void listsOnlyTheReservationsForADate() {
         int tableId = addTable();
         int onTheDate = book(Bodies.reservation(tableId));
@@ -171,6 +195,9 @@ class ReservationsTest extends ApiTest {
 
     // R7
     @Test
+    @DisplayName("Listing bookings for something that is not a date is refused")
+    @Story("Finding bookings")
+    @Severity(SeverityLevel.NORMAL)
     void listDateMustBeADate() {
         given()
             .queryParam("date", "not-a-date")
@@ -182,6 +209,9 @@ class ReservationsTest extends ApiTest {
 
     // R8
     @Test
+    @DisplayName("One booking is shown with its details")
+    @Story("Finding bookings")
+    @Severity(SeverityLevel.NORMAL)
     void getsOneReservation() {
         int tableId = addTable();
         Map<String, Object> booking = Bodies.reservation(tableId);
@@ -204,6 +234,9 @@ class ReservationsTest extends ApiTest {
 
     // R9: unknown booking
     @Test
+    @DisplayName("A booking that does not exist is not found")
+    @Story("Finding bookings")
+    @Severity(SeverityLevel.NORMAL)
     void unknownReservationIsNotFound() {
         given()
         .when()
@@ -214,6 +247,9 @@ class ReservationsTest extends ApiTest {
 
     // R9: the id is not a number
     @Test
+    @DisplayName("A booking id that is not a number is refused")
+    @Story("Finding bookings")
+    @Severity(SeverityLevel.NORMAL)
     void reservationIdMustBeANumber() {
         given()
         .when()
@@ -224,6 +260,9 @@ class ReservationsTest extends ApiTest {
 
     // R10
     @Test
+    @DisplayName("A change to a booking is saved")
+    @Story("Changing a booking")
+    @Severity(SeverityLevel.CRITICAL)
     void changesAReservation() {
         int tableId = addTable();
         int id = book(Bodies.reservation(tableId));
@@ -263,6 +302,9 @@ class ReservationsTest extends ApiTest {
     // R11: runs once for each case in invalid-reservations.json.
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidReservations")
+    @DisplayName("Changing a booking is refused:")
+    @Story("Changing a booking")
+    @Severity(SeverityLevel.NORMAL)
     void refusesAnInvalidChangeToAReservation(InvalidCase invalidCase) {
         int tableId = addTable();
         int id = book(Bodies.reservation(tableId));
@@ -278,6 +320,9 @@ class ReservationsTest extends ApiTest {
 
     // R12
     @Test
+    @DisplayName("A booking that does not exist cannot be changed")
+    @Story("Changing a booking")
+    @Severity(SeverityLevel.NORMAL)
     void cannotChangeAnUnknownReservation() {
         int tableId = addTable();
 
@@ -292,6 +337,9 @@ class ReservationsTest extends ApiTest {
 
     // R13
     @Test
+    @DisplayName("A booking cannot be moved to a time that is already taken")
+    @Story("Changing a booking")
+    @Severity(SeverityLevel.CRITICAL)
     void cannotMoveAReservationOntoATakenSlot() {
         int tableId = addTable();
         // The first party has the table from 19:30 to 21:30.
@@ -324,6 +372,9 @@ class ReservationsTest extends ApiTest {
 
     // R14
     @Test
+    @DisplayName("Cancelling a booking frees the table for someone else")
+    @Story("Cancelling a booking")
+    @Severity(SeverityLevel.CRITICAL)
     void cancellingFreesTheTable() {
         int tableId = addTable();
         int cancelled = book(Bodies.reservation(tableId));
@@ -352,6 +403,9 @@ class ReservationsTest extends ApiTest {
 
     // R15: unknown booking
     @Test
+    @DisplayName("A booking that does not exist cannot be cancelled")
+    @Story("Cancelling a booking")
+    @Severity(SeverityLevel.NORMAL)
     void cannotCancelAnUnknownReservation() {
         given()
         .when()
@@ -362,6 +416,9 @@ class ReservationsTest extends ApiTest {
 
     // R15: already cancelled
     @Test
+    @DisplayName("A booking cannot be cancelled twice")
+    @Story("Cancelling a booking")
+    @Severity(SeverityLevel.NORMAL)
     void cannotCancelTheSameReservationTwice() {
         int id = book(Bodies.reservation(addTable()));
         cancel(id);
@@ -375,6 +432,9 @@ class ReservationsTest extends ApiTest {
 
     // R15: the id is not a number
     @Test
+    @DisplayName("Cancelling with an id that is not a number is refused")
+    @Story("Cancelling a booking")
+    @Severity(SeverityLevel.NORMAL)
     void idToCancelMustBeANumber() {
         given()
         .when()
