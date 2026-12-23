@@ -1,0 +1,52 @@
+[
+  {
+    "name": "table is missing",
+    "change": { "tableId": null },
+    "wrongField": "tableId"
+  },
+  {
+    "name": "date is missing",
+    "change": { "date": null },
+    "wrongField": "date"
+  },
+  {
+    "name": "date is not a date",
+    "change": { "date": "not-a-date" },
+    "wrongField": "date"
+  },
+  {
+    "name": "date is in the past",
+    "change": { "date": "2020-01-01" },
+    "wrongField": "date"
+  },
+  {
+    "name": "time is missing",
+    "change": { "time": null },
+    "wrongField": "time"
+  },
+  {
+    "name": "time does not exist",
+    "change": { "time": "25:99" },
+    "wrongField": "time"
+  },
+  {
+    "name": "party of zero",
+    "change": { "partySize": 0 },
+    "wrongField": "partySize"
+  },
+  {
+    "name": "party is too big for the table",
+    "change": { "partySize": 5 },
+    "wrongField": "partySize"
+  },
+  {
+    "name": "guest name is blank",
+    "change": { "guestName": "  " },
+    "wrongField": "guestName"
+  },
+  {
+    "name": "phone is missing",
+    "change": { "phone": null },
+    "wrongField": "phone"
+  }
+]
