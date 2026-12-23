@@ -1,0 +1,7 @@
+# Not needed to run the tests, so Docker does not copy them.
+.git
+.github
+.allure
+.idea
+.vscode
+target
