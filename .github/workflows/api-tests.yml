@@ -1,0 +1,85 @@
+name: API tests
+
+on:
+  # Every push, on every branch
+  push:
+  # A button on GitHub, to test again after the API has changed
+  workflow_dispatch:
+
+# This workflow only needs to read the code
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      # 1. Get the code
+      - name: Get the tests
+        uses: actions/checkout@v7
+
+      - name: Get the Selassie API
+        uses: actions/checkout@v7
+        with:
+          repository: theoamih/intro-to-spring-boot
+          path: api
+
+      # 2. Start the API
+      - name: Install Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build the API
+        # Its own unit tests belong to its own repository, so they are skipped here
+        run: mvn --batch-mode --file api/pom.xml package -DskipTests
+
+      - name: Start the API
+        # "&" leaves it running in the background while the next steps run
+        run: java -jar api/target/tables-api-1.0.0.jar > api.log 2>&1 &
+
+      - name: Wait until the API answers
+        # Tries every 2 seconds. If it never answers, this step fails and the run goes red
+        run: |
+          curl --silent --show-error --fail --output /dev/null \
+            --retry 30 --retry-delay 2 --retry-all-errors \
+            http://localhost:8080/api/tables
+
+      # 3. Run the tests
+      - name: Build the test image
+        run: docker build --tag api-tests .
+
+      - name: Run the tests
+        id: tests
+        # If one test fails, Maven fails, so this step and the whole run go red.
+        # --network host lets the container reach the API on localhost.
+        # --volume keeps the results after the container has stopped.
+        run: |
+          docker run --rm \
+            --network host \
+            --volume "$PWD/target:/suite/target" \
+            api-tests test -Dapi.url=http://localhost:8080
+
+      # 4. Publish the results, also when a test has failed.
+      #    This does not hide the failure: the run stays red.
+      - name: Build the Allure report
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        run: |
+          docker run --rm \
+            --volume "$PWD/target:/suite/target" \
+            api-tests allure:report
+
+      - name: Save the Allure report
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-report
+          path: target/site/allure-maven-plugin/index.html
+          if-no-files-found: error
+
+      - name: Show the API log if something failed
+        if: ${{ failure() }}
+        run: cat api.log
