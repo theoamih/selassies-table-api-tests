@@ -1,0 +1,27 @@
+[
+  {
+    "name": "date is missing",
+    "change": { "date": null },
+    "wrongField": "date"
+  },
+  {
+    "name": "date is not a date",
+    "change": { "date": "not-a-date" },
+    "wrongField": "date"
+  },
+  {
+    "name": "date is in the past",
+    "change": { "date": "2020-01-01" },
+    "wrongField": "date"
+  },
+  {
+    "name": "time is missing",
+    "change": { "time": null },
+    "wrongField": "time"
+  },
+  {
+    "name": "time does not exist",
+    "change": { "time": "25:99" },
+    "wrongField": "time"
+  }
+]
