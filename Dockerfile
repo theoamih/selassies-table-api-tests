@@ -2,6 +2,12 @@
 # The API is not in here: the tests call it from outside, at the address given in api.url.
 FROM maven:3.9.16-eclipse-temurin-21
 
+# Allure builds the report with Node.js, which needs this small library.
+# The base image does not have it.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /suite
 
 # Download the libraries first. Docker keeps this step until pom.xml changes.
