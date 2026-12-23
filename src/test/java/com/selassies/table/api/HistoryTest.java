@@ -1,0 +1,80 @@
+package com.selassies.table.api;
+
+import com.selassies.table.api.support.Bodies;
+import io.restassured.http.ContentType;
+import org.junit.jupiter.api.Test;
+
+import java.util.Map;
+
+import static com.selassies.table.api.support.Errors.invalid;
+import static com.selassies.table.api.support.Errors.notFound;
+import static com.selassies.table.api.support.Steps.addTable;
+import static com.selassies.table.api.support.Steps.book;
+import static com.selassies.table.api.support.Steps.cancel;
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.notNullValue;
+
+// Tests for GET /api/reservations/{id}/history. H1 and H2 are the scenario numbers in TESTPLAN.md.
+class HistoryTest extends ApiTest {
+
+    // H1
+    @Test
+    void showsEveryChangeInOrder() {
+        int tableId = addTable();
+        int id = book(Bodies.reservation(tableId));
+
+        // Change the guest's name, then cancel.
+        Map<String, Object> renamed = Bodies.reservation(tableId);
+        renamed.put("guestName", "Yaa Mensah");
+
+        given()
+            .contentType(ContentType.JSON)
+            .body(renamed)
+        .when()
+            .put("/api/reservations/{id}", id)
+        .then()
+            .statusCode(200);
+
+        cancel(id);
+
+        given()
+        .when()
+            .get("/api/reservations/{id}/history", id)
+        .then()
+            .statusCode(200)
+            .contentType(ContentType.JSON)
+            // One event for each thing that happened, oldest first.
+            .body("event", contains("CREATED", "UPDATED", "CANCELLED"))
+            .body("timestamp", everyItem(notNullValue()))
+            // Each event shows the booking as it was at that moment.
+            .body("reservation.id", everyItem(equalTo(id)))
+            .body("reservation.tableId", everyItem(equalTo(tableId)))
+            .body("reservation.guestName", contains("Yaa Boateng", "Yaa Mensah", "Yaa Mensah"))
+            .body("reservation.status", contains("CONFIRMED", "CONFIRMED", "CANCELLED"))
+            // Only the last four digits of the phone number are shown.
+            .body("reservation.phone", everyItem(equalTo("******8776")));
+    }
+
+    // H2: unknown booking
+    @Test
+    void unknownReservationHasNoHistory() {
+        given()
+        .when()
+            .get("/api/reservations/999999/history")
+        .then()
+            .spec(notFound("Reservation 999999 not found"));
+    }
+
+    // H2: the id is not a number
+    @Test
+    void reservationIdMustBeANumber() {
+        given()
+        .when()
+            .get("/api/reservations/abc/history")
+        .then()
+            .spec(invalid("id"));
+    }
+}
