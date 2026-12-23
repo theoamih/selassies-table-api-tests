@@ -1,0 +1,27 @@
+[
+  {
+    "name": "label is missing",
+    "change": { "label": null },
+    "wrongField": "label"
+  },
+  {
+    "name": "label is blank",
+    "change": { "label": "  " },
+    "wrongField": "label"
+  },
+  {
+    "name": "table has no seats",
+    "change": { "seats": 0 },
+    "wrongField": "seats"
+  },
+  {
+    "name": "seats is not a number",
+    "change": { "seats": "four" },
+    "wrongField": "seats"
+  },
+  {
+    "name": "area is blank",
+    "change": { "area": "" },
+    "wrongField": "area"
+  }
+]
