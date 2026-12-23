@@ -1,4 +1,5 @@
 target/
+.allure/
 .idea/
 .vscode/
 *.iml

@@ -16,9 +16,25 @@
         <junit.version>6.0.3</junit.version>
         <rest-assured.version>6.0.1</rest-assured.version>
         <jackson.version>2.21.7</jackson.version>
+        <allure.version>3.1.1</allure.version>
         <compiler-plugin.version>3.16.0</compiler-plugin.version>
         <surefire-plugin.version>3.6.1</surefire-plugin.version>
+        <allure-plugin.version>3.2.0</allure-plugin.version>
+        <allure-report.version>3.33.0</allure-report.version>
     </properties>
+
+    <!-- Gives every Allure library the same version -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-bom</artifactId>
+                <version>${allure.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <!-- JUnit finds the tests and runs them -->
@@ -44,6 +60,20 @@
             <version>${jackson.version}</version>
             <scope>test</scope>
         </dependency>
+
+        <!-- Saves the result of each test for the Allure report -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Adds each HTTP request and response to the Allure report -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-rest-assured</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -60,6 +90,18 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${surefire-plugin.version}</version>
+            </plugin>
+
+            <!-- Builds the report when you type "mvn allure:report" -->
+            <plugin>
+                <groupId>io.qameta.allure</groupId>
+                <artifactId>allure-maven</artifactId>
+                <version>${allure-plugin.version}</version>
+                <configuration>
+                    <reportVersion>${allure-report.version}</reportVersion>
+                    <!-- One HTML file, so the report opens with a double-click -->
+                    <singleFile>true</singleFile>
+                </configuration>
             </plugin>
         </plugins>
     </build>
