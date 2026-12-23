@@ -1,0 +1,8 @@
+# Settings for the Allure report. The Maven plugin finds this file by its name.
+plugins:
+  awesome:
+    options:
+      # Group the tests by what they protect for the restaurant, not by Java class.
+      groupBy:
+        - feature
+        - story
