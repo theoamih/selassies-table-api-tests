@@ -262,6 +262,12 @@ class KeyedReservationsTest extends ApiTest {
 
         bookWithKey(newKey(), tableId, invalidCase.applyTo(Bodies.keyedReservation()))
             .spec(invalid(invalidCase.wrongField()));
+
+        // Nothing was saved.
+        assertThat(
+            bookingsOn(tableId),
+            empty()
+        );
     }
 
     // K7

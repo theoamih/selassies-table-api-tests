@@ -25,6 +25,7 @@ import static com.selassies.table.api.support.Steps.bookingsOn;
 import static com.selassies.table.api.support.Steps.cancel;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.everyItem;
@@ -99,6 +100,12 @@ class ReservationsTest extends ApiTest {
             .post("/api/reservations")
         .then()
             .spec(invalid(invalidCase.wrongField()));
+
+        // Nothing was saved.
+        assertThat(
+            bookingsOn(tableId),
+            empty()
+        );
     }
 
     // R3
@@ -307,15 +314,29 @@ class ReservationsTest extends ApiTest {
     @Severity(SeverityLevel.NORMAL)
     void refusesAnInvalidChangeToAReservation(InvalidCase invalidCase) {
         int tableId = addTable();
-        int id = book(Bodies.reservation(tableId));
+        Map<String, Object> booking = Bodies.reservation(tableId);
+        int id = book(booking);
 
         given()
             .contentType(ContentType.JSON)
-            .body(invalidCase.applyTo(Bodies.reservation(tableId)))
+            .body(invalidCase.applyTo(booking))
         .when()
             .put("/api/reservations/{id}", id)
         .then()
             .spec(invalid(invalidCase.wrongField()));
+
+        // The booking has not changed.
+        given()
+        .when()
+            .get("/api/reservations/{id}", id)
+        .then()
+            .statusCode(200)
+            .body("tableId", equalTo(tableId))
+            .body("date", equalTo(booking.get("date")))
+            .body("time", equalTo("19:30:00"))
+            .body("partySize", equalTo(booking.get("partySize")))
+            .body("guestName", equalTo(booking.get("guestName")))
+            .body("phone", equalTo(booking.get("phone")));
     }
 
     // R12

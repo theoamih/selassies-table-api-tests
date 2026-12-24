@@ -198,14 +198,25 @@ class TablesTest extends ApiTest {
     @Severity(SeverityLevel.NORMAL)
     void refusesAnInvalidChangeToATable(InvalidCase invalidCase) {
         int tableId = addTable();
+        Map<String, Object> table = Bodies.table();
 
         given()
             .contentType(ContentType.JSON)
-            .body(invalidCase.applyTo(Bodies.table()))
+            .body(invalidCase.applyTo(table))
         .when()
             .put("/api/tables/{id}", tableId)
         .then()
             .spec(invalid(invalidCase.wrongField()));
+
+        // The table has not changed.
+        given()
+        .when()
+            .get("/api/tables/{id}", tableId)
+        .then()
+            .statusCode(200)
+            .body("label", equalTo(table.get("label")))
+            .body("seats", equalTo(table.get("seats")))
+            .body("area", equalTo(table.get("area")));
     }
 
     // T9

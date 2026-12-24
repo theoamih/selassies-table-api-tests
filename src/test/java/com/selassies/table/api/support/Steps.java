@@ -49,10 +49,10 @@ public final class Steps {
             .statusCode(204);
     }
 
-    // The ids of the bookings the API has really saved for one table on the date the tests use.
+    // The ids of the bookings the API has really saved for one table.
+    // It looks at every date, so a booking saved for the wrong day is found too.
     public static List<Integer> bookingsOn(int tableId) {
         return given()
-            .queryParam("date", Bodies.futureDate())
         .when()
             .get("/api/reservations")
         .then()
