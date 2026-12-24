@@ -302,7 +302,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0000000001\"\n}"
             }
           },
           "response": []
@@ -420,7 +420,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Mensah\",\n    \"phone\": \"0209988776\"\n}"
+              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Mensah\",\n    \"phone\": \"0000000001\"\n}"
             }
           },
           "response": []
@@ -577,7 +577,7 @@
                       "language": "json"
                     }
                   },
-                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0000000001\"\n}"
                 }
               },
               "response": []
@@ -634,7 +634,7 @@
                       "language": "json"
                     }
                   },
-                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0000000001\"\n}"
                 }
               },
               "response": []
@@ -797,7 +797,7 @@
                       "language": "json"
                     }
                   },
-                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0000000001\"\n}"
                 }
               },
               "response": []
@@ -859,7 +859,7 @@
                       "language": "json"
                     }
                   },
-                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Kofi Mensah\",\n    \"phone\": \"0201234567\"\n}"
+                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Kofi Mensah\",\n    \"phone\": \"0000000002\"\n}"
                 }
               },
               "response": []
@@ -1011,7 +1011,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0000000001\"\n}"
             }
           },
           "response": []
@@ -1058,7 +1058,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Mensah\",\n    \"phone\": \"0209988776\"\n}"
+              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Mensah\",\n    \"phone\": \"0000000001\"\n}"
             }
           },
           "response": []
@@ -1280,7 +1280,7 @@
                   "language": "json"
                 }
               },
-              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0000000001\"\n}"
             }
           },
           "response": []

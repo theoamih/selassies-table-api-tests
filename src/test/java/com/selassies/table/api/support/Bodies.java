@@ -11,6 +11,10 @@ public final class Bodies {
     // The seats of a table made by table(). A bigger party does not fit.
     public static final int SEATS = 4;
 
+    // Phone numbers that cannot belong to anyone. Their last digits differ, so a test can tell them apart.
+    public static final String YAAS_PHONE = "0000000001";
+    public static final String KOFIS_PHONE = "0000000002";
+
     private Bodies() {
     }
 
@@ -41,7 +45,7 @@ public final class Bodies {
         body.put("time", "19:30");
         body.put("partySize", 3);
         body.put("guestName", "Yaa Boateng");
-        body.put("phone", "0209988776");
+        body.put("phone", YAAS_PHONE);
 
         return body;
     }

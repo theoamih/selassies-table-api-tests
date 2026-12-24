@@ -199,7 +199,7 @@ class KeyedReservationsTest extends ApiTest {
         // When Kofi asks for the same table at the same time, with a key of his own
         Map<String, Object> kofi = Bodies.keyedReservation();
         kofi.put("guestName", "Kofi Mensah");
-        kofi.put("phone", "0201234567");
+        kofi.put("phone", Bodies.KOFIS_PHONE);
 
         // Then he is refused
         bookWithKey(newKey(), tableId, kofi)
@@ -366,7 +366,7 @@ class KeyedReservationsTest extends ApiTest {
         String kofisKey = newKey();
         Map<String, Object> kofi = Bodies.keyedReservation();
         kofi.put("guestName", "Kofi Mensah");
-        kofi.put("phone", "0201234567");
+        kofi.put("phone", Bodies.KOFIS_PHONE);
 
         bookWithKey(kofisKey, tableId, kofi)
             .spec(conflict("Table " + tableId + " is already reserved during the requested seating"));

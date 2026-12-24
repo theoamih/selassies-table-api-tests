@@ -64,7 +64,7 @@ class HistoryTest extends ApiTest {
             .body("reservation.guestName", contains("Yaa Boateng", "Yaa Mensah", "Yaa Mensah"))
             .body("reservation.status", contains("CONFIRMED", "CONFIRMED", "CANCELLED"))
             // Only the last four digits of the phone number are shown.
-            .body("reservation.phone", everyItem(equalTo("******8776")));
+            .body("reservation.phone", everyItem(equalTo("******0001")));
     }
 
     // H2: unknown booking
