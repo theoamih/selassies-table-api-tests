@@ -3,6 +3,9 @@ name: API tests
 on:
   # Every push, on every branch
   push:
+  # Every night at 02:17 (UTC), because a change to the API does not start this workflow by itself
+  schedule:
+    - cron: "17 2 * * *"
   # A button on GitHub, to test again after the API has changed
   workflow_dispatch:
 

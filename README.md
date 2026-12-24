@@ -6,7 +6,7 @@ The last release let two parties book the same table for the same time. Nothing 
 
 ## My solution
 
-I wrote a REST Assured test suite that runs on every push. If a booking rule breaks, the run goes red and the report shows which rule it was.
+I wrote a REST Assured test suite that runs on every push and every night. If a booking rule breaks, the run goes red and the report shows which rule it was.
 
 - Newest report: https://theoamih.github.io/selassies-table-api-tests/
 - Test plan: [TESTPLAN.md](TESTPLAN.md)
@@ -20,6 +20,8 @@ You need JDK 21 and Maven.
 2. Run the tests from this project: `mvn clean test`
 3. Build the report: `mvn allure:report`
 4. Open `target/site/allure-maven-plugin/index.html`
+
+Only run the tests against a test copy of the API, never the one the restaurant uses, because they add, change and cancel real bookings and tables.
 
 | Path | What it is |
 |---|---|
@@ -46,7 +48,9 @@ I check only the fields each test needs, so adding a new field for the waitlist 
 
 ## Test note
 
-There are 83 tests covering all 13 endpoints, and they all pass. I also broke the retry test on purpose on a separate branch, to confirm that the pipeline goes red when a test fails.
+There are 86 tests covering all 13 endpoints, and they all pass. I also broke the retry test on purpose on a separate branch, to confirm that the pipeline goes red when a test fails.
+
+The API is in a different repository, so changing it does not start the tests straight away. That is why I also run them every night. After an important change to the API, I can start them by hand from the Actions tab.
 
 I do not test:
 
