@@ -42,20 +42,17 @@ class TablesTest extends ApiTest {
     @Severity(SeverityLevel.NORMAL)
     void listsTheTables() {
         given()
-            // Nothing to prepare: this request has no body and no special headers.
         .when()
-            // Send the request, like clicking Send in Postman.
             .get("/api/tables")
         .then()
-            // Check the answer. If the status is not 200, the test fails.
             .statusCode(200)
             .contentType(ContentType.JSON)
             // Other tests add tables, so there are four or more.
             .body("size()", greaterThanOrEqualTo(4))
-            .body("[0].id", equalTo(1))
-            .body("[0].label", equalTo("T1"))
-            .body("[0].seats", equalTo(2))
-            .body("[0].area", equalTo("Window"));
+            // Find table T1 by its id, because its place in the list does not matter.
+            .body("find { it.id == 1 }.label", equalTo("T1"))
+            .body("find { it.id == 1 }.seats", equalTo(2))
+            .body("find { it.id == 1 }.area", equalTo("Window"));
     }
 
     // T2
