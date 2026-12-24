@@ -24,7 +24,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasItems;
 
 // Tests for the /api/tables endpoints. T1 to T13 are the scenario numbers in TESTPLAN.md.
 @Feature("Managing tables")
@@ -47,8 +47,8 @@ class TablesTest extends ApiTest {
         .then()
             .statusCode(200)
             .contentType(ContentType.JSON)
-            // Other tests add tables, so there are four or more.
-            .body("size()", greaterThanOrEqualTo(4))
+            // The API starts with these four tables. Other tests add more, and that is fine.
+            .body("label", hasItems("T1", "T2", "T3", "T4"))
             // Find table T1 by its id, because its place in the list does not matter.
             .body("find { it.id == 1 }.label", equalTo("T1"))
             .body("find { it.id == 1 }.seats", equalTo(2))
@@ -61,6 +61,7 @@ class TablesTest extends ApiTest {
     @Story("Viewing tables")
     @Severity(SeverityLevel.NORMAL)
     void getOneTable() {
+        // Table 1 is one of the four tables the API starts with, and no test changes it.
         given()
         .when()
             .get("/api/tables/1")
