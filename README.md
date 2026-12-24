@@ -21,6 +21,21 @@ You need JDK 21 and Maven.
 3. Build the report: `mvn allure:report`
 4. Open `target/site/allure-maven-plugin/index.html`
 
+The tests expect the API at `http://localhost:8080`. If it runs somewhere else, I give its address:
+
+```bash
+mvn clean test "-Dapi.url=http://other-address:8080"
+```
+
+The tests can also run in Docker, without Java or Maven. The API must already be running. These are the commands GitHub Actions uses, on Linux:
+
+```bash
+docker build --tag api-tests .
+docker run --rm --network host api-tests test -Dapi.url=http://localhost:8080
+```
+
+The workflow needs no passwords or keys. The only setup on GitHub is under Settings, then Pages, where the source must be GitHub Actions.
+
 Only run the tests against a test copy of the API, never the one the restaurant uses, because they add, change and cancel real bookings and tables.
 
 | Path | What it is |
@@ -48,7 +63,7 @@ I check only the fields each test needs, so adding a new field for the waitlist 
 
 ## Test note
 
-There are 86 tests covering all 13 endpoints, and they all pass. I also broke the retry test on purpose on a separate branch, to confirm that the pipeline goes red when a test fails.
+There are 86 tests covering all 13 endpoints, and they all pass. `mvn clean test` prints the total at the end, and the newest report shows it too. I also broke the retry test on purpose on a separate branch, to confirm that the pipeline goes red when a test fails.
 
 The API is in a different repository, so changing it does not start the tests straight away. That is why I also run them every night. After an important change to the API, I can start them by hand from the Actions tab.
 
