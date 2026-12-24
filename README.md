@@ -25,7 +25,7 @@ You need JDK 21 and Maven.
 |---|---|
 | `src/test/java` | The tests, one class for each part of the API. |
 | `src/test/resources/cases` | The invalid requests, kept as JSON. |
-| `postman` | Requests for trying the API by hand. |
+| `postman` | Requests for trying the API by hand. I ran them all against the real API. |
 | `sample-report` | An example of the Allure report. |
 | `Dockerfile` | Runs the tests the same way on any computer. |
 | `.github/workflows` | Runs the tests on every push and publishes the report. |
