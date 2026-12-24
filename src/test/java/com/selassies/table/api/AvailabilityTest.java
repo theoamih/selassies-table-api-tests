@@ -35,7 +35,7 @@ class AvailabilityTest extends ApiTest {
     private static Map<String, Object> search() {
         return Map.of(
             "date", Bodies.futureDate(),
-            "time", "19:30"
+            "time", Bodies.TIME
         );
     }
 

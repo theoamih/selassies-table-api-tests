@@ -61,7 +61,7 @@ class ReservationsTest extends ApiTest {
             .body("tableId", equalTo(tableId))
             .body("date", equalTo(booking.get("date")))
             // The API adds the seconds to the time.
-            .body("time", equalTo("19:30:00"))
+            .body("time", equalTo(Bodies.TIME_IN_ANSWERS))
             .body("partySize", equalTo(booking.get("partySize")))
             .body("guestName", equalTo(booking.get("guestName")))
             .body("phone", equalTo(booking.get("phone")))
@@ -233,7 +233,7 @@ class ReservationsTest extends ApiTest {
             .body("id", equalTo(id))
             .body("tableId", equalTo(tableId))
             .body("date", equalTo(booking.get("date")))
-            .body("time", equalTo("19:30:00"))
+            .body("time", equalTo(Bodies.TIME_IN_ANSWERS))
             .body("partySize", equalTo(booking.get("partySize")))
             .body("guestName", equalTo(booking.get("guestName")))
             .body("phone", equalTo(booking.get("phone")));
@@ -333,7 +333,7 @@ class ReservationsTest extends ApiTest {
             .statusCode(200)
             .body("tableId", equalTo(tableId))
             .body("date", equalTo(booking.get("date")))
-            .body("time", equalTo("19:30:00"))
+            .body("time", equalTo(Bodies.TIME_IN_ANSWERS))
             .body("partySize", equalTo(booking.get("partySize")))
             .body("guestName", equalTo(booking.get("guestName")))
             .body("phone", equalTo(booking.get("phone")));

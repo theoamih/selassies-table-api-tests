@@ -37,7 +37,7 @@ import static org.hamcrest.Matchers.equalTo;
 @Feature("Booking safely")
 class KeyedReservationsTest extends ApiTest {
 
-    static List<InvalidCase> invalidReservations() {
+    static List<InvalidCase> invalidKeyedReservations() {
         return InvalidCase.from("invalid-keyed-reservations.json");
     }
 
@@ -70,7 +70,7 @@ class KeyedReservationsTest extends ApiTest {
             .contentType(ContentType.JSON)
             .body("tableId", equalTo(tableId))
             .body("date", equalTo(booking.get("date")))
-            .body("time", equalTo("19:30:00"))
+            .body("time", equalTo(Bodies.TIME_IN_ANSWERS))
             .body("partySize", equalTo(booking.get("partySize")))
             .body("guestName", equalTo(booking.get("guestName")))
             .body("phone", equalTo(booking.get("phone")))
@@ -128,7 +128,7 @@ class KeyedReservationsTest extends ApiTest {
             .body("id", equalTo(firstId))
             .body("tableId", equalTo(tableId))
             .body("date", equalTo(booking.get("date")))
-            .body("time", equalTo("19:30:00"))
+            .body("time", equalTo(Bodies.TIME_IN_ANSWERS))
             .body("partySize", equalTo(booking.get("partySize")))
             .body("guestName", equalTo(booking.get("guestName")))
             .body("phone", equalTo(booking.get("phone")))
@@ -173,7 +173,7 @@ class KeyedReservationsTest extends ApiTest {
             .get("/api/reservations/{id}", originalId)
         .then()
             .statusCode(200)
-            .body("time", equalTo("19:30:00"));
+            .body("time", equalTo(Bodies.TIME_IN_ANSWERS));
     }
 
     // K4: THE TAKEN-TABLE GUARANTEE. Two parties must never get the same table at the same time.
@@ -253,7 +253,7 @@ class KeyedReservationsTest extends ApiTest {
 
     // K6: runs once for each case in invalid-keyed-reservations.json.
     @ParameterizedTest(name = "{0}")
-    @MethodSource("invalidReservations")
+    @MethodSource("invalidKeyedReservations")
     @DisplayName("Booking with a key is refused:")
     @Story("Making a booking")
     @Severity(SeverityLevel.NORMAL)

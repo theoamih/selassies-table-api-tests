@@ -52,13 +52,16 @@ public final class Steps {
     // The ids of the bookings the API has really saved for one table.
     // It looks at every date, so a booking saved for the wrong day is found too.
     public static List<Integer> bookingsOn(int tableId) {
+        // From the list of all bookings, keep the ones on this table, and take their ids.
+        String idsOnThisTable = "findAll { it.tableId == " + tableId + " }.id";
+
         return given()
         .when()
             .get("/api/reservations")
         .then()
             .statusCode(200)
             .extract()
-            .path("findAll { it.tableId == " + tableId + " }.id");
+            .path(idsOnThisTable);
     }
 
     // A new Idempotency-Key, like the one the booking app makes for each booking.

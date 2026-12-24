@@ -11,9 +11,16 @@ public final class Bodies {
     // The seats of a table made by table(). A bigger party does not fit.
     public static final int SEATS = 4;
 
+    // The time of every booking, unless a test changes it. The API adds the seconds in its answers.
+    public static final String TIME = "19:30";
+    public static final String TIME_IN_ANSWERS = "19:30:00";
+
     // Phone numbers that cannot belong to anyone. Their last digits differ, so a test can tell them apart.
     public static final String YAAS_PHONE = "0000000001";
     public static final String KOFIS_PHONE = "0000000002";
+
+    // Where the restaurant is. The API uses the same time zone to decide which dates are in the past.
+    private static final ZoneId RESTAURANT_TIME_ZONE = ZoneId.of("Africa/Accra");
 
     private Bodies() {
     }
@@ -21,7 +28,7 @@ public final class Bodies {
     // A date the API accepts on any day the suite runs, because it is worked out from today.
     public static String futureDate() {
         return LocalDate
-            .now(ZoneId.of("Africa/Accra"))
+            .now(RESTAURANT_TIME_ZONE)
             .plusDays(30)
             .toString();
     }
@@ -42,7 +49,7 @@ public final class Bodies {
         Map<String, Object> body = new HashMap<>();
 
         body.put("date", futureDate());
-        body.put("time", "19:30");
+        body.put("time", TIME);
         body.put("partySize", 3);
         body.put("guestName", "Yaa Boateng");
         body.put("phone", YAAS_PHONE);
