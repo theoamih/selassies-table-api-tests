@@ -15,6 +15,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
+    # Tells the next job whether there is a report to put online
+    outputs:
+      report: ${{ steps.pages.outcome }}
+
     steps:
       # 1. Get the code
       - name: Get the tests
@@ -80,6 +84,38 @@ jobs:
           path: target/site/allure-maven-plugin/index.html
           if-no-files-found: error
 
+      - name: Hand the report over to GitHub Pages
+        # Only for main, so an experiment on another branch never replaces the public report
+        id: pages
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/site/allure-maven-plugin
+
       - name: Show the API log if something failed
         if: ${{ failure() }}
         run: cat api.log
+
+  # Puts the newest report online, so the owner can open it with a link.
+  # It also runs after a failed test, because that is when the report matters most.
+  # The failed job above still keeps the whole run red.
+  publish-report:
+    needs: api-tests
+    if: ${{ !cancelled() && needs.api-tests.outputs.report == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    # Only this job may change the public page
+    permissions:
+      pages: write
+      id-token: write
+
+    # Shows the link to the report on the page of the run
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - name: Put the report online
+        id: deploy
+        uses: actions/deploy-pages@v5
