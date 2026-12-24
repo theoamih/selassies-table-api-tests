@@ -291,6 +291,19 @@ class TablesTest extends ApiTest {
             .spec(notFound("Table 999999 not found"));
     }
 
+    // The id is not a number
+    @Test
+    @DisplayName("Removing a table with an id that is not a number is refused")
+    @Story("Removing a table")
+    @Severity(SeverityLevel.NORMAL)
+    void idToRemoveMustBeANumber() {
+        given()
+        .when()
+            .delete("/api/tables/abc")
+        .then()
+            .spec(invalid("id"));
+    }
+
     // T13
     @Test
     @DisplayName("A table with a booking cannot be removed")

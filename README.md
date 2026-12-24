@@ -46,7 +46,7 @@ I check only the fields each test needs, so adding a new field for the waitlist 
 
 ## Test note
 
-There are 82 tests covering all 13 endpoints, and they all pass. I also broke the retry test on purpose on a separate branch, to confirm that the pipeline goes red when a test fails.
+There are 83 tests covering all 13 endpoints, and they all pass. I also broke the retry test on purpose on a separate branch, to confirm that the pipeline goes red when a test fails.
 
 I do not test:
 
