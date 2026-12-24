@@ -83,7 +83,7 @@ each test works out its date from today instead of using a fixed one.
 | T9 | PUT `/api/tables/{id}` | unknown table | 404 |
 | T10 | PUT `/api/tables/{id}` | made too small for a booked party | 409, and the table is unchanged |
 | T11 | DELETE `/api/tables/{id}` | a table with no bookings | 204, and a GET then gives 404 |
-| T12 | DELETE `/api/tables/{id}` | unknown table | 404 |
+| T12 | DELETE `/api/tables/{id}` | unknown table, or the id is not a number | 404, or 400 |
 | T13 | DELETE `/api/tables/{id}` | a table with a booking | 409, and the table still exists |
 
 
@@ -106,6 +106,7 @@ each test works out its date from today instead of using a fixed one.
 | R13 | PUT `/api/reservations/{id}` | moved onto a taken slot | 409, and the booking is unchanged |
 | R14 | DELETE `/api/reservations/{id}` | the booking exists | 204, a GET then gives 404, and the slot can be booked again |
 | R15 | DELETE `/api/reservations/{id}` | unknown booking, already cancelled, or the id is not a number | 404, 404, or 400 |
+| R16 | POST `/api/reservations` | 00:30, when a 23:00 booking from the day before is still seated | 409, and only one booking is saved |
 
 
 ### Reservations with a key
@@ -120,6 +121,8 @@ each test works out its date from today instead of using a fixed one.
 | K6 | same | invalid input | 400, the wrong field named in `fields` |
 | K7 | same | unknown table | 404 |
 | K8 | same | same key after the booking was cancelled | 200, status is CANCELLED, and nothing new is booked |
+| K9 | same | same key and original details, after the booking was changed | 200, same id, with the details as they are now, and only one booking is saved |
+| K10 | same | same key again after a 409, once the table is free | 201, because a refused booking does not use up its key |
 
 ### History and availability
 

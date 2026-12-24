@@ -33,7 +33,7 @@ import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
 
 // Tests for booking with an Idempotency-Key: POST /api/tables/{tableId}/reservations.
-// K1 to K8 are the scenario numbers in TESTPLAN.md.
+// K1 to K10 are the scenario numbers in TESTPLAN.md.
 @Feature("Booking safely")
 class KeyedReservationsTest extends ApiTest {
 
@@ -305,6 +305,85 @@ class KeyedReservationsTest extends ApiTest {
         assertThat(
             bookingsOn(tableId),
             empty()
+        );
+    }
+
+    // K9: the key remembers the original request, not the booking as it is now.
+    @Test
+    @DisplayName("Retrying a booking that was changed gives the changed booking back")
+    @Story("Retrying a request")
+    @Severity(SeverityLevel.CRITICAL)
+    void retryAfterAChangeReturnsTheChangedBooking() {
+        // Given Yaa has booked, and then changed the name on the booking
+        int tableId = addTable();
+        String key = newKey();
+        Map<String, Object> original = Bodies.keyedReservation();
+
+        int id = bookWithKey(key, tableId, original)
+            .statusCode(201)
+            .extract()
+            .path("id");
+
+        Map<String, Object> renamed = Bodies.reservation(tableId);
+        renamed.put("guestName", "Yaa Mensah");
+
+        given()
+            .contentType(ContentType.JSON)
+            .body(renamed)
+        .when()
+            .put("/api/reservations/{id}", id)
+        .then()
+            .statusCode(200);
+
+        // When the app sends the original request again, with the old name
+        // Then it is still a retry, so she gets her booking back with the new name
+        bookWithKey(key, tableId, original)
+            .statusCode(200)
+            .body("id", equalTo(id))
+            .body("guestName", equalTo("Yaa Mensah"))
+            .body("status", equalTo("CONFIRMED"));
+
+        assertThat(
+            bookingsOn(tableId),
+            equalTo(List.of(id))
+        );
+    }
+
+    // K10: a key is only used up by a booking that worked.
+    @Test
+    @DisplayName("A refused booking can be tried again with the same key")
+    @Story("Retrying a request")
+    @Severity(SeverityLevel.CRITICAL)
+    void refusedBookingCanUseItsKeyAgain() {
+        // Given Yaa has the table, so Kofi is refused
+        int tableId = addTable();
+
+        int yaasBooking = bookWithKey(newKey(), tableId, Bodies.keyedReservation())
+            .statusCode(201)
+            .extract()
+            .path("id");
+
+        String kofisKey = newKey();
+        Map<String, Object> kofi = Bodies.keyedReservation();
+        kofi.put("guestName", "Kofi Mensah");
+        kofi.put("phone", "0201234567");
+
+        bookWithKey(kofisKey, tableId, kofi)
+            .spec(conflict("Table " + tableId + " is already reserved during the requested seating"));
+
+        // When Yaa cancels, and Kofi sends the same request with the same key
+        cancel(yaasBooking);
+
+        // Then he gets the table
+        int kofisBooking = bookWithKey(kofisKey, tableId, kofi)
+            .statusCode(201)
+            .body("guestName", equalTo("Kofi Mensah"))
+            .extract()
+            .path("id");
+
+        assertThat(
+            bookingsOn(tableId),
+            equalTo(List.of(kofisBooking))
         );
     }
 }

@@ -32,7 +32,7 @@ import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 
-// Tests for the /api/reservations endpoints. R1 to R15 are the scenario numbers in TESTPLAN.md.
+// Tests for the /api/reservations endpoints. R1 to R16 are the scenario numbers in TESTPLAN.md.
 @Feature("Managing reservations")
 class ReservationsTest extends ApiTest {
 
@@ -462,5 +462,39 @@ class ReservationsTest extends ApiTest {
             .delete("/api/reservations/abc")
         .then()
             .spec(invalid("id"));
+    }
+
+    // R16
+    @Test
+    @DisplayName("A booking that runs past midnight still holds its table")
+    @Story("Making a booking")
+    @Severity(SeverityLevel.CRITICAL)
+    void cannotBookATableStillTakenAfterMidnight() {
+        int tableId = addTable();
+
+        // The first party has the table from 23:00 to 01:00 the next day.
+        Map<String, Object> late = Bodies.reservation(tableId);
+        late.put("time", "23:00");
+        int lateBooking = book(late);
+
+        // Kofi asks for 00:30. The date is different, but the first party is still seated.
+        Map<String, Object> kofi = Bodies.reservation(tableId);
+        kofi.put("guestName", "Kofi Mensah");
+        kofi.put("date", LocalDate.parse(Bodies.futureDate()).plusDays(1).toString());
+        kofi.put("time", "00:30");
+
+        given()
+            .contentType(ContentType.JSON)
+            .body(kofi)
+        .when()
+            .post("/api/reservations")
+        .then()
+            .spec(conflict("Table " + tableId + " is already reserved during the requested seating"));
+
+        // Only the first booking was saved.
+        assertThat(
+            bookingsOn(tableId),
+            equalTo(List.of(lateBooking))
+        );
     }
 }

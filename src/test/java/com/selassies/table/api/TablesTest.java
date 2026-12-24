@@ -286,7 +286,7 @@ class TablesTest extends ApiTest {
             .spec(notFound("Table " + tableId + " not found"));
     }
 
-    // T12
+    // T12: unknown table
     @Test
     @DisplayName("A table that does not exist cannot be removed")
     @Story("Removing a table")
@@ -299,7 +299,7 @@ class TablesTest extends ApiTest {
             .spec(notFound("Table 999999 not found"));
     }
 
-    // The id is not a number
+    // T12: the id is not a number
     @Test
     @DisplayName("Removing a table with an id that is not a number is refused")
     @Story("Removing a table")
