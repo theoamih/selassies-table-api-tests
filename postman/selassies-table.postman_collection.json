@@ -1,0 +1,1377 @@
+{
+  "info": {
+    "name": "Selassie's Table API",
+    "description": "Requests for trying the Selassie's Table API by hand.\n\n1. Start the API.\n2. Send the requests in a folder from top to bottom, because later requests use the table or booking made by earlier ones.\n\nTo use an API at another address, change the baseUrl variable of this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Managing tables",
+      "description": "The tables of the restaurant.",
+      "item": [
+        {
+          "name": "List the tables",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tables",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tables"
+              ]
+            },
+            "description": "Every table of the restaurant."
+          },
+          "response": []
+        },
+        {
+          "name": "Add a table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Remember the id, so the next requests can use it.",
+                  "pm.collectionVariables.set(\"tableId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tables",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tables"
+              ]
+            },
+            "description": "Adds a table. The next requests in this folder use it.",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n    \"label\": \"Postman table\",\n    \"seats\": 4,\n    \"area\": \"Garden\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get one table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tables/{{tableId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tables",
+                "{{tableId}}"
+              ]
+            },
+            "description": "One table, with its label, seats and area."
+          },
+          "response": []
+        },
+        {
+          "name": "Change a table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tables/{{tableId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tables",
+                "{{tableId}}"
+              ]
+            },
+            "description": "Gives the table six seats and moves it to the terrace.",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n    \"label\": \"Postman table\",\n    \"seats\": 6,\n    \"area\": \"Terrace\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove a table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tables/{{tableId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tables",
+                "{{tableId}}"
+              ]
+            },
+            "description": "Works here because the table has no bookings. A table with an upcoming booking gives 409."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Managing reservations",
+      "description": "Booking without a key, as the current booking app does.",
+      "item": [
+        {
+          "name": "Add a table for this folder",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Remember the id, so the next requests can use it.",
+                  "pm.collectionVariables.set(\"tableId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tables",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tables"
+              ]
+            },
+            "description": "Gives this folder a table of its own, so it does not clash with other bookings.",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n    \"label\": \"Postman table\",\n    \"seats\": 4,\n    \"area\": \"Garden\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Make a reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Remember the id, so the next requests can use it.",
+                  "pm.collectionVariables.set(\"reservationId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "description": "Books the table for three people. Send it a second time to see 409, because the table is now taken.",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List the reservations for a date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations?date={{bookingDate}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{bookingDate}}"
+                }
+              ]
+            },
+            "description": "Leave out the date to list all of them."
+          },
+          "response": []
+        },
+        {
+          "name": "Get one reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}"
+              ]
+            },
+            "description": "One reservation, with all its details."
+          },
+          "response": []
+        },
+        {
+          "name": "Change a reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}"
+              ]
+            },
+            "description": "Changes the guest's name.",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Mensah\",\n    \"phone\": \"0209988776\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel a reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}"
+              ]
+            },
+            "description": "Send it a second time to see 404, because the reservation is already cancelled."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Booking safely",
+      "description": "Booking with an Idempotency-Key. Each folder tells one story: send its requests from top to bottom.",
+      "item": [
+        {
+          "name": "Story 1 - The same booking is sent twice",
+          "description": "The answer never reaches the diner's app, so the app sends the same booking again.",
+          "item": [
+            {
+              "name": "Add a table for this folder",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "// Remember the id, so the next requests can use it.",
+                      "pm.collectionVariables.set(\"tableId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tables",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tables"
+                  ]
+                },
+                "description": "Gives this folder a table of its own, so it does not clash with other bookings.",
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\n    \"label\": \"Postman table\",\n    \"seats\": 4,\n    \"area\": \"Garden\"\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Yaa books the table",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// A new booking attempt needs a new key.",
+                      "pm.collectionVariables.set(\"idempotencyKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "// Remember the id, so the next requests can use it.",
+                      "pm.collectionVariables.set(\"reservationId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tables",
+                    "{{tableId}}",
+                    "reservations"
+                  ]
+                },
+                "description": "The first attempt, with a new key.",
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "The app sends the same booking again",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"It is the same booking\", () => {",
+                      "    const firstId = Number(pm.collectionVariables.get(\"reservationId\"));",
+                      "    pm.expect(pm.response.json().id).to.equal(firstId);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tables",
+                    "{{tableId}}",
+                    "reservations"
+                  ]
+                },
+                "description": "Same key and same details: the original booking comes back with 200, not 201.",
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Check that there is only one booking",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const tableId = Number(pm.collectionVariables.get(\"tableId\"));",
+                      "const bookings = pm.response.json().filter((booking) => booking.tableId === tableId);",
+                      "",
+                      "pm.test(\"Yaa has only one booking\", () => {",
+                      "    pm.expect(bookings.length).to.equal(1);",
+                      "    pm.expect(bookings[0].guestName).to.equal(\"Yaa Boateng\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/reservations?date={{bookingDate}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reservations"
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "{{bookingDate}}"
+                    }
+                  ]
+                },
+                "description": "Lists the bookings for that date and counts the ones on this table."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Story 2 - The table is already taken",
+          "description": "Two parties ask for the same table at the same time.",
+          "item": [
+            {
+              "name": "Add a table for this folder",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "// Remember the id, so the next requests can use it.",
+                      "pm.collectionVariables.set(\"tableId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tables",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tables"
+                  ]
+                },
+                "description": "Gives this folder a table of its own, so it does not clash with other bookings.",
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\n    \"label\": \"Postman table\",\n    \"seats\": 4,\n    \"area\": \"Garden\"\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Yaa books the table",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// A new booking attempt needs a new key.",
+                      "pm.collectionVariables.set(\"idempotencyKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 201\", () => {",
+                      "    pm.response.to.have.status(201);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tables",
+                    "{{tableId}}",
+                    "reservations"
+                  ]
+                },
+                "description": "The first party gets the table.",
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Kofi asks for the same table",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// A new booking attempt needs a new key.",
+                      "pm.collectionVariables.set(\"idempotencyKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 409\", () => {",
+                      "    pm.response.to.have.status(409);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{idempotencyKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "tables",
+                    "{{tableId}}",
+                    "reservations"
+                  ]
+                },
+                "description": "A different party with a key of his own is refused.",
+                "body": {
+                  "mode": "raw",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  },
+                  "raw": "{\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Kofi Mensah\",\n    \"phone\": \"0201234567\"\n}"
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Check that there is only one booking",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200\", () => {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "const tableId = Number(pm.collectionVariables.get(\"tableId\"));",
+                      "const bookings = pm.response.json().filter((booking) => booking.tableId === tableId);",
+                      "",
+                      "pm.test(\"Only Yaa has the table\", () => {",
+                      "    pm.expect(bookings.length).to.equal(1);",
+                      "    pm.expect(bookings[0].guestName).to.equal(\"Yaa Boateng\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/reservations?date={{bookingDate}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "reservations"
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "{{bookingDate}}"
+                    }
+                  ]
+                },
+                "description": "Lists the bookings for that date and counts the ones on this table."
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Booking history",
+      "description": "What happened to a booking, from first to last. Send the requests from top to bottom.",
+      "item": [
+        {
+          "name": "Add a table for this folder",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Remember the id, so the next requests can use it.",
+                  "pm.collectionVariables.set(\"tableId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tables",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tables"
+              ]
+            },
+            "description": "Gives this folder a table of its own, so it does not clash with other bookings.",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n    \"label\": \"Postman table\",\n    \"seats\": 4,\n    \"area\": \"Garden\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Make a reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Remember the id, so the next requests can use it.",
+                  "pm.collectionVariables.set(\"reservationId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "description": "The first event: CREATED.",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change the reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}"
+              ]
+            },
+            "description": "The second event: UPDATED.",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Mensah\",\n    \"phone\": \"0209988776\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel the reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}"
+              ]
+            },
+            "description": "The third event: CANCELLED."
+          },
+          "response": []
+        },
+        {
+          "name": "Show the history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Every change is listed, oldest first\", () => {",
+                  "    const events = pm.response.json().map((entry) => entry.event);",
+                  "    pm.expect(events).to.eql([\"CREATED\", \"UPDATED\", \"CANCELLED\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}",
+                "history"
+              ]
+            },
+            "description": "All three events, oldest first. Only the last four digits of the phone number are shown."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Finding a free table",
+      "description": "Which tables are free for a whole two-hour seating. Send the requests from top to bottom.",
+      "item": [
+        {
+          "name": "Add a table for this folder",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Remember the id, so the next requests can use it.",
+                  "pm.collectionVariables.set(\"tableId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tables",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tables"
+              ]
+            },
+            "description": "Gives this folder a table of its own, so it does not clash with other bookings.",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n    \"label\": \"Postman table\",\n    \"seats\": 4,\n    \"area\": \"Garden\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search before the table is booked",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const tableId = Number(pm.collectionVariables.get(\"tableId\"));",
+                  "const freeTables = pm.response.json().map((table) => table.id);",
+                  "",
+                  "pm.test(\"The table is in the list\", () => {",
+                  "    pm.expect(freeTables).to.include(tableId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/availability?date={{bookingDate}}&time=19:30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{bookingDate}}"
+                },
+                {
+                  "key": "time",
+                  "value": "19:30"
+                }
+              ]
+            },
+            "description": "The new table is in the list."
+          },
+          "response": []
+        },
+        {
+          "name": "Book the table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "description": "Takes the table for the evening.",
+            "body": {
+              "mode": "raw",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
+              "raw": "{\n    \"tableId\": {{tableId}},\n    \"date\": \"{{bookingDate}}\",\n    \"time\": \"19:30\",\n    \"partySize\": 3,\n    \"guestName\": \"Yaa Boateng\",\n    \"phone\": \"0209988776\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search again after the booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const tableId = Number(pm.collectionVariables.get(\"tableId\"));",
+                  "const freeTables = pm.response.json().map((table) => table.id);",
+                  "",
+                  "pm.test(\"The table is not in the list\", () => {",
+                  "    pm.expect(freeTables).to.not.include(tableId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/availability?date={{bookingDate}}&time=19:30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{bookingDate}}"
+                },
+                {
+                  "key": "time",
+                  "value": "19:30"
+                }
+              ]
+            },
+            "description": "The table is no longer in the list."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// The API refuses dates in the past, so the booking date is always 30 days from today.",
+          "const date = new Date();",
+          "date.setDate(date.getDate() + 30);",
+          "",
+          "pm.collectionVariables.set(\"bookingDate\", date.toISOString().slice(0, 10));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "bookingDate",
+      "value": ""
+    },
+    {
+      "key": "tableId",
+      "value": ""
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    },
+    {
+      "key": "idempotencyKey",
+      "value": ""
+    }
+  ]
+}
